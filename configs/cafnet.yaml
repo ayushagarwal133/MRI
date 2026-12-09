@@ -1,0 +1,42 @@
+experiment_name: exp004_caf
+model:
+  name: cafnet            # cnn | vit | concat | cafnet
+  num_classes: 4
+  cnn: {backbone: resnet18, pretrained: true, freeze: false}   # ImageNet weights: documented, NOT from-scratch
+  vit: {source: scratch, patch: 16, dim: 192, depth: 6, heads: 3, dropout: 0.1}
+  fusion: {d_model: 192, n_heads: 6, dropout: 0.1}
+  head: {hidden: 256, dropout: 0.3}
+data:
+  db: results/research.db
+  dataset: kaggle_mri
+  split_version: v1
+  image_size: 224
+  channels: rgb3          # grayscale replicated to 3ch (required by ImageNet weights)
+  batch_size: 32
+  num_workers: 4
+  max_per_class: null     # debug only
+  class_weights: none     # 'auto' computes inverse-frequency from the TRAIN split
+  augmentation:           # NEVER applied to val/test (enforced in loader)
+    enabled: true
+    rotation: 10
+    translate: 0.05
+    scale: 0.05
+    brightness: 0.1
+    hflip: false          # laterality is real anatomy - justify before enabling
+train:
+  epochs: 40
+  optimizer: adamw
+  lr: 3.0e-4
+  weight_decay: 0.05
+  scheduler: cosine
+  warmup_epochs: 3
+  label_smoothing: 0.05
+  amp: true
+  grad_accum: 1
+  clip_grad: 5.0
+  early_stop: {metric: val_f1_macro, patience: 12}
+  deterministic: true
+  resume: true
+seed: 42
+device: auto
+checkpoint_dir: experiments

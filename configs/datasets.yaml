@@ -1,0 +1,50 @@
+kaggle_mri:
+  description: "Kaggle Brain Tumor MRI Dataset (Masoud Nickparvar) - 4 classes"
+  provenance: >-
+    AGGREGATE dataset. Per the Kaggle dataset card it is a curated combination
+    of Figshare (Cheng), SARTAJ and BR35H. Therefore Figshare and BR35H are NOT
+    independent external test sets for a model trained on this source. The hash
+    audit quantifies the overlap empirically - trust the audit numbers.
+  license_note: "Check the Kaggle page for current license; never commit data to the repo."
+  root: data/raw/kaggle_brain_mri
+  label_map: {glioma: glioma, meningioma: meningioma, pituitary: pituitary, notumor: notumor}
+  roots:
+    - {subdir: Training, original_split: train_orig}
+    - {subdir: Testing, original_split: test_orig}
+
+figshare:
+  description: "Figshare Brain Tumor Dataset (Jun Cheng) - 3064 CE-T1w, ~233 patients, 3 classes"
+  provenance: >-
+    Subset of these images is reported to be contained in kaggle_mri (see
+    kaggle_mri provenance). Use ONLY for overlap analysis unless the audit
+    shows otherwise. Original distribution is per-patient .mat archives; if
+    you use a JPG export, verify folder layout and set patient_from_dir_level.
+  license_note: "CC BY 4.0 (Figshare) - verify on the dataset page."
+  root: data/raw/figshare
+  label_map: {glioma: glioma, meningioma: meningioma, pituitary: pituitary}
+  roots: [{subdir: "", original_split: null}]
+  patient_from_dir_level: 1      # adjust after inspecting the actual layout
+
+br35h:
+  description: "BR35H Brain Tumor Detection 2020 - binary tumor/no-tumor"
+  provenance: >-
+    Reported to be partially included in kaggle_mri. Binary task only - do NOT
+    force into the 4-class problem; evaluate externally with binary collapse.
+  license_note: "Verify on Kaggle."
+  root: data/raw/br35h
+  binary_task: true
+  label_map: {yes: tumor, no: notumor, "1": tumor, "0": notumor}
+  roots: [{subdir: "", original_split: null}]
+brisc_cls:
+  description: "BRISC 2025 classification subset - 4 classes, ~6000 T1w images"
+  provenance: >-
+    Reported to derive from the Nickparvar aggregation and may share source
+    images with kaggle_mri. Treat as NOT independent until the hash audit
+    reports the overlap counts - the audit DB is the arbiter.
+  license_note: "See the BRISC Scientific Data paper and dataset terms."
+  root: data/raw/brisc/classification_task
+  label_map: {glioma: glioma, meningioma: meningioma, no_tumor: notumor, pituitary: pituitary}
+  roots:
+    - {subdir: train, original_split: train_orig}
+    - {subdir: test,  original_split: test_orig}
+  has_masks: true

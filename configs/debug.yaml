@@ -1,0 +1,36 @@
+experiment_name: exp000_debug
+model:
+  name: cafnet
+  num_classes: 4
+  cnn: {backbone: simple, width: 16, pretrained: false, freeze: false}
+  vit: {source: scratch, patch: 8, dim: 64, depth: 2, heads: 2, dropout: 0.1}
+  fusion: {d_model: 64, n_heads: 4, dropout: 0.1}
+  head: {hidden: 64, dropout: 0.1}
+data:
+  db: results/research.db
+  dataset: kaggle_mri
+  split_version: v1
+  image_size: 64
+  channels: rgb3
+  batch_size: 8
+  num_workers: 0
+  max_per_class: 8
+  class_weights: none
+  augmentation: {enabled: true, rotation: 5, translate: 0.05, hflip: false}
+train:
+  epochs: 2
+  optimizer: adamw
+  lr: 3.0e-4
+  weight_decay: 0.01
+  scheduler: cosine
+  warmup_epochs: 0
+  label_smoothing: 0.0
+  amp: false
+  grad_accum: 1
+  clip_grad: 5.0
+  early_stop: {metric: val_f1_macro, patience: 100}
+  deterministic: true
+  resume: false
+seed: 0
+device: auto
+checkpoint_dir: experiments
